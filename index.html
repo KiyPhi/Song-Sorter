@@ -274,8 +274,8 @@
             border-radius: var(--md-shape-large);
             padding: 24px;
             box-shadow: var(--md-elevation-1);
-            border: 1px solid var(--md-sys-color-outline-variant);
-            transition: background-color 200ms var(--md-motion-standard), border-color 200ms var(--md-motion-standard), box-shadow 200ms var(--md-motion-standard);
+            border: none;
+            transition: background-color 200ms var(--md-motion-standard), box-shadow 200ms var(--md-motion-standard);
         }
 
         .md-card-elevated {
@@ -523,20 +523,53 @@
             flex-direction: column;
             background-color: var(--md-sys-color-surface-container-low);
             border-radius: var(--md-shape-large);
-            border: 2px solid var(--md-sys-color-outline-variant);
+            border: none;
             overflow: hidden;
             box-shadow: var(--md-elevation-1);
-            transition: transform 180ms var(--md-motion-standard), border-color 180ms var(--md-motion-standard), box-shadow 180ms var(--md-motion-standard), background-color 180ms var(--md-motion-standard);
+            transition: transform 180ms var(--md-motion-standard), box-shadow 180ms var(--md-motion-standard), background-color 180ms var(--md-motion-standard);
         }
 
         .song-card:hover {
             box-shadow: var(--md-elevation-2);
+            transform: translateY(-2px);
         }
 
-        .song-card.rank-1 { border-color: var(--rank-1-border); box-shadow: var(--md-elevation-2); }
-        .song-card.rank-2 { border-color: var(--rank-2-border); box-shadow: var(--md-elevation-2); }
-        .song-card.rank-3 { border-color: var(--rank-3-border); box-shadow: var(--md-elevation-2); }
-        .song-card.rank-4 { border-color: var(--rank-4-border); }
+        .song-card.rank-1 {
+            background-color: color-mix(in srgb, var(--rank-1-bg) 28%, var(--md-sys-color-surface-container-low));
+            box-shadow: var(--md-elevation-3);
+        }
+        .song-card.rank-2 {
+            background-color: color-mix(in srgb, var(--rank-2-bg) 28%, var(--md-sys-color-surface-container-low));
+            box-shadow: var(--md-elevation-2);
+        }
+        .song-card.rank-3 {
+            background-color: color-mix(in srgb, var(--rank-3-bg) 28%, var(--md-sys-color-surface-container-low));
+            box-shadow: var(--md-elevation-2);
+        }
+        .song-card.rank-4 {
+            background-color: color-mix(in srgb, var(--rank-4-bg) 28%, var(--md-sys-color-surface-container-low));
+        }
+
+        .reactive-wash {
+            position: absolute;
+            inset: -24px;
+            background-size: cover;
+            background-position: center;
+            filter: blur(42px) saturate(1.7);
+            opacity: 0.22;
+            pointer-events: none;
+            z-index: 0;
+            transition: opacity 260ms var(--md-motion-standard);
+        }
+
+        [data-theme="dark"] .reactive-wash {
+            opacity: 0.30;
+        }
+
+        .song-card > *:not(.reactive-wash) {
+            position: relative;
+            z-index: 1;
+        }
 
         .video-stage {
             position: relative;
@@ -734,7 +767,7 @@
             height: 100%;
             border-radius: var(--md-shape-full);
             background-color: var(--md-sys-color-primary);
-            transition: width 320ms var(--md-motion-standard);
+            transition: width 220ms var(--md-motion-standard);
         }
 
         /* =====================================================================
@@ -952,6 +985,97 @@
         .hidden-input {
             display: none;
         }
+
+        /* =====================================================================
+           MATERIAL 3 THEME CUSTOMIZER (SEGMENTED BUTTONS & COLOR SWATCHES)
+           ===================================================================== */
+        .md-segmented {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            background-color: var(--md-sys-color-surface-container);
+            border-radius: var(--md-shape-full);
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .md-segmented-btn {
+            height: 38px;
+            border-radius: var(--md-shape-full);
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--md-sys-color-on-surface-variant);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: background-color 180ms var(--md-motion-standard), color 180ms var(--md-motion-standard);
+        }
+
+        .md-segmented-btn.active {
+            background-color: var(--md-sys-color-primary-container);
+            color: var(--md-sys-color-on-primary-container);
+            font-weight: 600;
+        }
+
+        .swatch-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .color-swatch {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            box-shadow: var(--md-elevation-1);
+            transition: transform 150ms var(--md-motion-standard), box-shadow 150ms var(--md-motion-standard);
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.1);
+        }
+
+        .color-swatch.active {
+            box-shadow: 0 0 0 3px var(--md-sys-color-surface-container-high), 0 0 0 5px var(--md-sys-color-primary);
+        }
+
+        .custom-color-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: var(--md-shape-medium);
+            background-color: var(--md-sys-color-surface-container);
+        }
+
+        .color-picker-input {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 10px;
+            background: transparent;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .theme-option-box {
+            padding: 14px;
+            border-radius: var(--md-shape-medium);
+            background-color: var(--md-sys-color-surface-container);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .helper-note {
+            font-size: 0.78rem;
+            color: var(--md-sys-color-on-surface-variant);
+        }
     </style>
 </head>
 <body>
@@ -961,10 +1085,199 @@
         const { useState, useEffect, useMemo, useRef, useCallback } = React;
 
         // =====================================================================
-        // CONSTANTS & HELPER FUNCTIONS
+        // CONSTANTS, STORAGE (INDEXEDDB), & THEME ENGINE
         // =====================================================================
         const MAX_HISTORY_ENTRIES = 50; // Compact undo history capped at 50 rounds
         const DEFAULT_MATCH_SIZE = 4;   // 4-song tiered comparison (2x2 grid)
+
+        const PRESET_SEED_COLORS = [
+            { name: 'Indigo', hex: '#4355b9' },
+            { name: 'Violet', hex: '#7c4dff' },
+            { name: 'Rose', hex: '#c2185b' },
+            { name: 'Coral', hex: '#d84315' },
+            { name: 'Amber', hex: '#b26a00' },
+            { name: 'Emerald', hex: '#1b7a4a' },
+            { name: 'Teal', hex: '#00796b' },
+            { name: 'Ocean', hex: '#0277bd' }
+        ];
+
+        // Asynchronous IndexedDB wrapper for large song lists (500+ songs)
+        const SessionDB = {
+            dbName: 'SongSorterDB',
+            storeName: 'sessions',
+
+            open() {
+                return new Promise((resolve, reject) => {
+                    if (!window.indexedDB) {
+                        reject(new Error('IndexedDB unavailable'));
+                        return;
+                    }
+                    const request = indexedDB.open(this.dbName, 1);
+                    request.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains(this.storeName)) {
+                            db.createObjectStore(this.storeName);
+                        }
+                    };
+                    request.onsuccess = () => resolve(request.result);
+                    request.onerror = () => reject(request.error);
+                });
+            },
+
+            async save(data) {
+                try {
+                    const db = await this.open();
+                    return await new Promise((resolve, reject) => {
+                        const tx = db.transaction(this.storeName, 'readwrite');
+                        tx.objectStore(this.storeName).put(data, 'current');
+                        tx.oncomplete = () => resolve();
+                        tx.onerror = () => reject(tx.error);
+                    });
+                } catch (err) {
+                    console.warn('IndexedDB save skipped:', err);
+                }
+            },
+
+            async load() {
+                try {
+                    const db = await this.open();
+                    return await new Promise((resolve, reject) => {
+                        const tx = db.transaction(this.storeName, 'readonly');
+                        const req = tx.objectStore(this.storeName).get('current');
+                        req.onsuccess = () => resolve(req.result || null);
+                        req.onerror = () => reject(req.error);
+                    });
+                } catch (err) {
+                    console.warn('IndexedDB load skipped:', err);
+                    return null;
+                }
+            },
+
+            async clear() {
+                try {
+                    const db = await this.open();
+                    return await new Promise((resolve, reject) => {
+                        const tx = db.transaction(this.storeName, 'readwrite');
+                        tx.objectStore(this.storeName).delete('current');
+                        tx.oncomplete = () => resolve();
+                        tx.onerror = () => reject(tx.error);
+                    });
+                } catch (err) {
+                    console.warn('IndexedDB clear skipped:', err);
+                }
+            }
+        };
+
+        // Material 3 Expressive Dynamic Palette Generator from any Hex Seed Color
+        const hexToHsl = (hex) => {
+            const clean = (hex || '#4355b9').replace('#', '');
+            const r = parseInt(clean.substring(0, 2), 16) / 255;
+            const g = parseInt(clean.substring(2, 4), 16) / 255;
+            const b = parseInt(clean.substring(4, 6), 16) / 255;
+            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+            let h = 0, s = 0;
+            const l = (max + min) / 2;
+            if (max !== min) {
+                const d = max - min;
+                s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                switch (max) {
+                    case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                    case g: h = (b - r) / d + 2; break;
+                    case b: h = (r - g) / d + 4; break;
+                }
+                h *= 60;
+            }
+            return { h: Math.round(h), s: Math.round(s * 100), l: Math.round(l * 100) };
+        };
+
+        const applyMaterialSeedTheme = (seedHex, isDark) => {
+            const root = document.documentElement;
+            const { h, s } = hexToHsl(seedHex);
+            const sat = Math.max(28, Math.min(82, s));
+            const neutralSat = Math.min(14, Math.round(sat * 0.2));
+            const secSat = Math.min(30, Math.round(sat * 0.35));
+            const tertHue = (h + 52) % 360;
+
+            const tokens = isDark ? {
+                '--md-sys-color-primary': `hsl(${h}, ${Math.min(90, sat + 12)}%, 80%)`,
+                '--md-sys-color-on-primary': `hsl(${h}, ${sat}%, 18%)`,
+                '--md-sys-color-primary-container': `hsl(${h}, ${sat}%, 32%)`,
+                '--md-sys-color-on-primary-container': `hsl(${h}, ${Math.min(92, sat + 15)}%, 92%)`,
+                '--md-sys-color-secondary': `hsl(${h}, ${secSat}%, 80%)`,
+                '--md-sys-color-on-secondary': `hsl(${h}, ${secSat}%, 20%)`,
+                '--md-sys-color-secondary-container': `hsl(${h}, ${secSat}%, 30%)`,
+                '--md-sys-color-on-secondary-container': `hsl(${h}, ${secSat}%, 90%)`,
+                '--md-sys-color-tertiary': `hsl(${tertHue}, ${secSat + 15}%, 80%)`,
+                '--md-sys-color-tertiary-container': `hsl(${tertHue}, ${secSat + 10}%, 30%)`,
+                '--md-sys-color-surface': `hsl(${h}, ${neutralSat}%, 8%)`,
+                '--md-sys-color-surface-container-lowest': `hsl(${h}, ${neutralSat}%, 6%)`,
+                '--md-sys-color-surface-container-low': `hsl(${h}, ${neutralSat}%, 11%)`,
+                '--md-sys-color-surface-container': `hsl(${h}, ${neutralSat}%, 13%)`,
+                '--md-sys-color-surface-container-high': `hsl(${h}, ${neutralSat}%, 17%)`,
+                '--md-sys-color-surface-container-highest': `hsl(${h}, ${neutralSat}%, 22%)`
+            } : {
+                '--md-sys-color-primary': `hsl(${h}, ${sat}%, 44%)`,
+                '--md-sys-color-on-primary': `#ffffff`,
+                '--md-sys-color-primary-container': `hsl(${h}, ${Math.min(92, sat + 12)}%, 90%)`,
+                '--md-sys-color-on-primary-container': `hsl(${h}, ${sat}%, 18%)`,
+                '--md-sys-color-secondary': `hsl(${h}, ${secSat}%, 40%)`,
+                '--md-sys-color-on-secondary': `#ffffff`,
+                '--md-sys-color-secondary-container': `hsl(${h}, ${secSat + 10}%, 90%)`,
+                '--md-sys-color-on-secondary-container': `hsl(${h}, ${secSat}%, 16%)`,
+                '--md-sys-color-tertiary': `hsl(${tertHue}, ${secSat + 10}%, 42%)`,
+                '--md-sys-color-tertiary-container': `hsl(${tertHue}, ${secSat + 15}%, 90%)`,
+                '--md-sys-color-surface': `hsl(${h}, ${neutralSat}%, 98%)`,
+                '--md-sys-color-surface-container-lowest': `#ffffff`,
+                '--md-sys-color-surface-container-low': `hsl(${h}, ${neutralSat}%, 95%)`,
+                '--md-sys-color-surface-container': `hsl(${h}, ${neutralSat}%, 93%)`,
+                '--md-sys-color-surface-container-high': `hsl(${h}, ${neutralSat}%, 90%)`,
+                '--md-sys-color-surface-container-highest': `hsl(${h}, ${neutralSat}%, 87%)`
+            };
+
+            Object.entries(tokens).forEach(([k, v]) => root.style.setProperty(k, v));
+        };
+
+        // Attempts to extract a vibrant accent hue from a YouTube thumbnail; gracefully returns null if CORS blocks canvas read
+        const extractThumbnailAccent = (videoId) => {
+            return new Promise((resolve) => {
+                if (!videoId) { resolve(null); return; }
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 24;
+                        canvas.height = 18;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, 24, 18);
+                        const { data } = ctx.getImageData(0, 0, 24, 18);
+                        let bestR = 0, bestG = 0, bestB = 0, bestScore = -1;
+                        for (let i = 0; i < data.length; i += 4) {
+                            const r = data[i], g = data[i + 1], b = data[i + 2];
+                            const max = Math.max(r, g, b), min = Math.min(r, g, b);
+                            const sat = max === 0 ? 0 : (max - min) / max;
+                            const lum = (max + min) / 510;
+                            // Prefer saturated mid-tone pixels over black letterbox bars or pure white
+                            const score = sat * (1 - Math.abs(lum - 0.5) * 1.6);
+                            if (score > bestScore) {
+                                bestScore = score;
+                                bestR = r; bestG = g; bestB = b;
+                            }
+                        }
+                        if (bestScore > 0.12) {
+                            const hex = '#' + [bestR, bestG, bestB].map(v => v.toString(16).padStart(2, '0')).join('');
+                            resolve(hexToHsl(hex));
+                        } else {
+                            resolve(null);
+                        }
+                    } catch {
+                        resolve(null);
+                    }
+                };
+                img.onerror = () => resolve(null);
+                img.src = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+            });
+        };
 
         const getYouTubeId = (url) => {
             if (!url) return null;
@@ -1012,14 +1325,10 @@
                 <rect x="6" y="6" width="12" height="12" rx="2"/>
             </svg>
         );
-        const SunIcon = () => (
+        const BrushIcon = () => (
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
-            </svg>
-        );
-        const MoonIcon = () => (
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                <path d="m9.06 11.9 8.07-8.06a2.85 2.85 0 1 1 4.03 4.03l-8.06 8.08"/>
+                <path d="M7.07 14.94c-1.66 0-3 1.35-3 3.02 0 1.33-2.5 1.52-2 2.02 1.08 1.1 2.49 2.02 4 2.02 2.2 0 4-1.8 4-4.04a3.01 3.01 0 0 0-3-3.02z"/>
             </svg>
         );
         const UpArrowIcon = () => (
@@ -1389,6 +1698,102 @@
             );
         };
 
+        const ThemeDialog = ({
+            themeMode, setThemeMode,
+            seedColor, setSeedColor,
+            reactiveCards, setReactiveCards,
+            onClose
+        }) => {
+            const isReactiveAllowed = themeMode === 'light' || themeMode === 'dark';
+
+            return (
+                <div className="md-scrim" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+                    <div className="md-dialog">
+                        <h2 className="md-dialog-title">Appearance &amp; Theme</h2>
+
+                        <div className="md-field">
+                            <span className="md-label">Mode</span>
+                            <div className="md-segmented">
+                                {[
+                                    { id: 'light', label: 'Light' },
+                                    { id: 'dark', label: 'Dark' },
+                                    { id: 'system', label: 'Responsive' }
+                                ].map(opt => (
+                                    <button
+                                        key={opt.id}
+                                        type="button"
+                                        onClick={() => setThemeMode(opt.id)}
+                                        className={`md-segmented-btn ${themeMode === opt.id ? 'active' : ''}`}
+                                    >
+                                        {opt.label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="md-field">
+                            <span className="md-label">Material Expressive Color</span>
+                            <div className="swatch-grid">
+                                {PRESET_SEED_COLORS.map(preset => (
+                                    <button
+                                        key={preset.hex}
+                                        type="button"
+                                        onClick={() => setSeedColor(preset.hex)}
+                                        className={`color-swatch ${seedColor.toLowerCase() === preset.hex.toLowerCase() ? 'active' : ''}`}
+                                        style={{ backgroundColor: preset.hex }}
+                                        title={preset.name}
+                                        aria-label={preset.name}
+                                    >
+                                        {seedColor.toLowerCase() === preset.hex.toLowerCase() && <CheckIcon />}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="custom-color-row">
+                            <input
+                                type="color"
+                                value={seedColor}
+                                onChange={(e) => setSeedColor(e.target.value)}
+                                className="color-picker-input"
+                                aria-label="Custom theme color"
+                            />
+                            <div style={{ flex: 1 }}>
+                                <p style={{ fontWeight: 600, fontSize: '0.9rem' }}>Custom Seed Color</p>
+                                <p className="helper-note">Pick any color ({seedColor.toUpperCase()}) to generate a matching Material 3 palette.</p>
+                            </div>
+                        </div>
+
+                        <div className="theme-option-box">
+                            <label
+                                className="md-switch-label"
+                                style={{ justifyContent: 'space-between', opacity: isReactiveAllowed ? 1 : 0.55 }}
+                                onClick={() => { if (isReactiveAllowed) setReactiveCards(prev => !prev); }}
+                            >
+                                <span>Reactive Card Colors (YouTube Preview)</span>
+                                <span
+                                    className={`md-switch ${isReactiveAllowed && reactiveCards ? 'checked' : ''}`}
+                                    role="switch"
+                                    aria-checked={isReactiveAllowed && reactiveCards}
+                                >
+                                    <span className="md-switch-thumb" />
+                                </span>
+                            </label>
+                            <p className="helper-note">
+                                {isReactiveAllowed
+                                    ? 'Tints each sorting card using colors from its YouTube preview thumbnail.'
+                                    : 'Switch to Light or Dark mode to enable reactive YouTube preview card colors.'}
+                            </p>
+                        </div>
+
+                        <div className="md-dialog-actions">
+                            <button onClick={onClose} className="md-btn md-btn-filled">Done</button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
         // =====================================================================
         // VIEW 1: ADD / MANAGE SONGS
         // =====================================================================
@@ -1580,19 +1985,80 @@
         // =====================================================================
         // VIEW 2: 2x2 TIERED SORTING VIEW (LAZY-LOADED PREVIEWS, NO HOTKEYS)
         // =====================================================================
-        const TieredSongCard = ({ song, assignedRank, nextRank, isPlaying, onPlay, onStop, onToggleRank }) => {
+        const TieredSongCard = ({
+            song, assignedRank, nextRank, isPlaying,
+            onPlay, onStop, onToggleRank,
+            hoverToPlay, reactiveEnabled, isDark
+        }) => {
             const videoId = getYouTubeId(song.youtubeUrl);
             const [thumbError, setThumbError] = useState(false);
+            const [accentHsl, setAccentHsl] = useState(null);
+            const hoverTimerRef = useRef(null);
 
             useEffect(() => {
                 setThumbError(false);
-            }, [videoId]);
+                setAccentHsl(null);
+                let active = true;
+                if (reactiveEnabled && videoId) {
+                    extractThumbnailAccent(videoId).then(hsl => {
+                        if (active && hsl) setAccentHsl(hsl);
+                    });
+                }
+                return () => { active = false; };
+            }, [videoId, reactiveEnabled]);
+
+            useEffect(() => {
+                return () => clearTimeout(hoverTimerRef.current);
+            }, []);
+
+            const handleMouseEnter = () => {
+                if (!hoverToPlay || !videoId || isPlaying) return;
+                clearTimeout(hoverTimerRef.current);
+                // 320ms dwell delay prevents accidental playback while sweeping the mouse across cards
+                hoverTimerRef.current = setTimeout(() => {
+                    onPlay();
+                }, 320);
+            };
+
+            const handleMouseLeave = () => {
+                clearTimeout(hoverTimerRef.current);
+                if (hoverToPlay && isPlaying) {
+                    onStop();
+                }
+            };
 
             const cardRankClass = assignedRank ? `rank-${Math.min(4, assignedRank)}` : '';
             const btnRankClass = assignedRank ? `selected-${Math.min(4, assignedRank)}` : '';
 
+            const reactiveCardStyle = (reactiveEnabled && accentHsl && !assignedRank) ? {
+                backgroundColor: isDark
+                    ? `hsl(${accentHsl.h}, ${Math.min(32, accentHsl.s)}%, 14%)`
+                    : `hsl(${accentHsl.h}, ${Math.min(45, accentHsl.s)}%, 94%)`
+            } : undefined;
+
+            const reactiveBtnStyle = (reactiveEnabled && accentHsl && !assignedRank) ? {
+                backgroundColor: isDark
+                    ? `hsl(${accentHsl.h}, ${Math.min(45, accentHsl.s)}%, 26%)`
+                    : `hsl(${accentHsl.h}, ${Math.min(55, accentHsl.s)}%, 86%)`,
+                color: isDark
+                    ? `hsl(${accentHsl.h}, 85%, 92%)`
+                    : `hsl(${accentHsl.h}, 60%, 18%)`
+            } : undefined;
+
             return (
-                <div className={`song-card ${cardRankClass}`}>
+                <div
+                    className={`song-card ${cardRankClass}`}
+                    style={reactiveCardStyle}
+                    onMouseEnter={handleMouseEnter}
+                    onMouseLeave={handleMouseLeave}
+                >
+                    {reactiveEnabled && videoId && !thumbError && (
+                        <div
+                            className="reactive-wash"
+                            style={{ backgroundImage: `url(https://i.ytimg.com/vi/${videoId}/hqdefault.jpg)` }}
+                        />
+                    )}
+
                     <div className="video-stage">
                         {assignedRank && (
                             <div className={`rank-badge rank-${Math.min(4, assignedRank)}`}>
@@ -1664,6 +2130,7 @@
                             type="button"
                             onClick={() => onToggleRank(song.id)}
                             className={`rank-select-btn ${btnRankClass}`}
+                            style={reactiveBtnStyle}
                         >
                             {assignedRank
                                 ? `Ranked ${getOrdinal(assignedRank)} — Tap to Undo`
@@ -1685,7 +2152,11 @@
             history,
             round,
             autoSubmit,
-            setAutoSubmit
+            setAutoSubmit,
+            hoverToPlay,
+            setHoverToPlay,
+            reactiveEnabled,
+            isDark
         }) => {
             // Ordered array of song IDs from 1st to Nth
             const [orderedIds, setOrderedIds] = useState([]);
@@ -1763,7 +2234,7 @@
                     <div className="sort-header">
                         <h1>Rank these {groupSize} songs from best to worst</h1>
                         <p className="sort-subtitle">
-                            Round {round + 1} • Click in order (1st → {getOrdinal(groupSize)}). Each match evaluates {(groupSize * (groupSize - 1)) / 2} pairwise comparisons simultaneously.
+                            Round {round + 1} • Click in order (1st → {getOrdinal(groupSize)})
                         </p>
                     </div>
 
@@ -1781,6 +2252,9 @@
                                     onPlay={() => setPlayingId(song.id)}
                                     onStop={() => setPlayingId(null)}
                                     onToggleRank={handleToggleRank}
+                                    hoverToPlay={hoverToPlay}
+                                    reactiveEnabled={reactiveEnabled}
+                                    isDark={isDark}
                                 />
                             );
                         })}
@@ -1812,12 +2286,20 @@
                                 </button>
                             </div>
 
-                            <label className="md-switch-label" onClick={() => setAutoSubmit(prev => !prev)}>
-                                <span className={`md-switch ${autoSubmit ? 'checked' : ''}`} role="switch" aria-checked={autoSubmit}>
-                                    <span className="md-switch-thumb" />
-                                </span>
-                                Auto-submit on final pick
-                            </label>
+                            <div className="btn-group" style={{ gap: '18px' }}>
+                                <label className="md-switch-label" onClick={() => setHoverToPlay(prev => !prev)}>
+                                    <span className={`md-switch ${hoverToPlay ? 'checked' : ''}`} role="switch" aria-checked={hoverToPlay}>
+                                        <span className="md-switch-thumb" />
+                                    </span>
+                                    Hover to play
+                                </label>
+                                <label className="md-switch-label" onClick={() => setAutoSubmit(prev => !prev)}>
+                                    <span className={`md-switch ${autoSubmit ? 'checked' : ''}`} role="switch" aria-checked={autoSubmit}>
+                                        <span className="md-switch-thumb" />
+                                    </span>
+                                    Auto-submit on final pick
+                                </label>
+                            </div>
                         </div>
 
                         <div className="divider" />
@@ -1844,7 +2326,7 @@
                             </div>
                             <div className="btn-group">
                                 <button onClick={exportProgress} className="md-btn md-btn-tonal">
-                                    Export Progress (.json)
+                                    Export Progress
                                 </button>
                                 <button onClick={() => setGameState('rankings')} className="md-btn md-btn-primary-tonal">
                                     View Rankings
@@ -2054,19 +2536,39 @@
             const [history, setHistory] = useState([]);
             const [round, setRound] = useState(0);
             const [isDirty, setIsDirty] = useState(false);
-            const [autoSubmit, setAutoSubmit] = useState(false);
+            const [isHydrated, setIsHydrated] = useState(false);
+
+            const [autoSubmit, setAutoSubmit] = useState(() => {
+                return localStorage.getItem('autoSubmit') === 'true';
+            });
+            const [hoverToPlay, setHoverToPlay] = useState(() => {
+                const saved = localStorage.getItem('hoverToPlay');
+                return saved !== null ? saved === 'true' : true;
+            });
 
             const [editingSong, setEditingSong] = useState(null);
             const [urlChangeConfirm, setUrlChangeConfirm] = useState(null);
             const [showResetConfirm, setShowResetConfirm] = useState(false);
+            const [showThemeDialog, setShowThemeDialog] = useState(false);
             const [toastMessage, setToastMessage] = useState(null);
             const toastTimerRef = useRef(null);
 
-            const [darkMode, setDarkMode] = useState(() => {
-                const saved = localStorage.getItem('darkMode');
-                if (saved !== null) return JSON.parse(saved);
+            // Theme preferences stored in localStorage for instant paint
+            const [themeMode, setThemeMode] = useState(() => {
+                return localStorage.getItem('themeMode') || 'system';
+            });
+            const [seedColor, setSeedColor] = useState(() => {
+                return localStorage.getItem('seedColor') || '#4355b9';
+            });
+            const [reactiveCards, setReactiveCards] = useState(() => {
+                return localStorage.getItem('reactiveCards') === 'true';
+            });
+            const [systemDark, setSystemDark] = useState(() => {
                 return window.matchMedia('(prefers-color-scheme: dark)').matches;
             });
+
+            const isDark = themeMode === 'dark' || (themeMode === 'system' && systemDark);
+            const reactiveEnabled = reactiveCards && (themeMode === 'light' || themeMode === 'dark');
 
             const showToast = useCallback((msg) => {
                 clearTimeout(toastTimerRef.current);
@@ -2074,10 +2576,72 @@
                 toastTimerRef.current = setTimeout(() => setToastMessage(null), 3200);
             }, []);
 
+            // Listen for OS theme changes when in Responsive (system) mode
             useEffect(() => {
-                document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
-                localStorage.setItem('darkMode', JSON.stringify(darkMode));
-            }, [darkMode]);
+                const mq = window.matchMedia('(prefers-color-scheme: dark)');
+                const handler = (e) => setSystemDark(e.matches);
+                mq.addEventListener('change', handler);
+                return () => mq.removeEventListener('change', handler);
+            }, []);
+
+            // Apply Material 3 light/dark + custom seed palette
+            useEffect(() => {
+                document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+                applyMaterialSeedTheme(seedColor, isDark);
+                localStorage.setItem('themeMode', themeMode);
+                localStorage.setItem('seedColor', seedColor);
+                localStorage.setItem('reactiveCards', String(reactiveCards));
+            }, [themeMode, seedColor, reactiveCards, isDark]);
+
+            useEffect(() => {
+                localStorage.setItem('autoSubmit', String(autoSubmit));
+            }, [autoSubmit]);
+
+            useEffect(() => {
+                localStorage.setItem('hoverToPlay', String(hoverToPlay));
+            }, [hoverToPlay]);
+
+            // Hydrate saved session from IndexedDB on initial load
+            useEffect(() => {
+                let mounted = true;
+                SessionDB.load().then((saved) => {
+                    if (!mounted) return;
+                    if (saved && Array.isArray(saved.songs) && saved.songs.length > 0) {
+                        setSongs(saved.songs);
+                        setHistory(Array.isArray(saved.history) ? saved.history.slice(-MAX_HISTORY_ENTRIES) : []);
+                        setRound(typeof saved.round === 'number' ? saved.round : 0);
+                        if (saved.gameState === 'sorting' && Array.isArray(saved.matchGroup) && saved.matchGroup.length >= 2) {
+                            setMatchGroup(saved.matchGroup);
+                            setGameState('sorting');
+                        } else if (saved.gameState === 'rankings') {
+                            setGameState('rankings');
+                        }
+                        showToast(`Restored session (${saved.songs.length} songs)`);
+                    }
+                    setIsHydrated(true);
+                });
+                return () => { mounted = false; };
+            }, [showToast]);
+
+            // Debounced auto-save to IndexedDB whenever session data changes
+            useEffect(() => {
+                if (!isHydrated) return;
+                const timer = setTimeout(() => {
+                    if (songs.length === 0) {
+                        SessionDB.clear();
+                    } else {
+                        SessionDB.save({
+                            songs,
+                            history: history.slice(-MAX_HISTORY_ENTRIES),
+                            round,
+                            matchGroup,
+                            gameState,
+                            updatedAt: Date.now()
+                        });
+                    }
+                }, 300);
+                return () => clearTimeout(timer);
+            }, [songs, history, round, matchGroup, gameState, isHydrated]);
 
             useEffect(() => {
                 const handleBeforeUnload = (e) => {
@@ -2409,6 +2973,7 @@
                 setIsDirty(false);
                 setGameState('adding');
                 setShowResetConfirm(false);
+                SessionDB.clear();
                 showToast('List cleared');
             };
 
@@ -2430,17 +2995,29 @@
                                 </span>
                             )}
                             <button
-                                onClick={() => setDarkMode(prev => !prev)}
+                                onClick={() => setShowThemeDialog(true)}
                                 className="md-icon-btn"
-                                title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                                aria-label="Toggle theme"
+                                title="Appearance & Theme"
+                                aria-label="Appearance and Theme"
                             >
-                                {darkMode ? <SunIcon /> : <MoonIcon />}
+                                <BrushIcon />
                             </button>
                         </div>
                     </header>
 
                     {/* Dialogs */}
+                    {showThemeDialog && (
+                        <ThemeDialog
+                            themeMode={themeMode}
+                            setThemeMode={setThemeMode}
+                            seedColor={seedColor}
+                            setSeedColor={setSeedColor}
+                            reactiveCards={reactiveCards}
+                            setReactiveCards={setReactiveCards}
+                            onClose={() => setShowThemeDialog(false)}
+                        />
+                    )}
+
                     {editingSong && (
                         <EditSongDialog
                             song={editingSong}
@@ -2505,6 +3082,10 @@
                             round={round}
                             autoSubmit={autoSubmit}
                             setAutoSubmit={setAutoSubmit}
+                            hoverToPlay={hoverToPlay}
+                            setHoverToPlay={setHoverToPlay}
+                            reactiveEnabled={reactiveEnabled}
+                            isDark={isDark}
                         />
                     )}
 
