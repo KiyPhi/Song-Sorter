@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Song Sorter</title>
+    <title>Song Sorter — Material 3</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -1260,9 +1260,10 @@
                 <path d="M8 5v14l11-7z"/>
             </svg>
         );
-        const StopIcon = () => (
+        const PauseIcon = () => (
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                <rect x="6" y="6" width="12" height="12" rx="2"/>
+                <rect x="6" y="5" width="4" height="14" rx="1"/>
+                <rect x="14" y="5" width="4" height="14" rx="1"/>
             </svg>
         );
         const BrushIcon = () => (
@@ -1918,7 +1919,32 @@
             const videoId = getYouTubeId(song.youtubeUrl);
             const [thumbError, setThumbError] = useState(false);
             const [accentHsl, setAccentHsl] = useState(null);
+            const [hasLoaded, setHasLoaded] = useState(false);
             const hoverTimerRef = useRef(null);
+            const iframeRef = useRef(null);
+            const isPlayingRef = useRef(isPlaying);
+            isPlayingRef.current = isPlaying;
+
+            const sendPlayerCommand = useCallback((func) => {
+                iframeRef.current?.contentWindow?.postMessage(
+                    JSON.stringify({ event: 'command', func, args: [] }),
+                    '*'
+                );
+            }, []);
+
+            useEffect(() => {
+                setHasLoaded(false);
+            }, [videoId]);
+
+            useEffect(() => {
+                if (isPlaying && !hasLoaded) {
+                    setHasLoaded(true);
+                    return;
+                }
+                if (hasLoaded) {
+                    sendPlayerCommand(isPlaying ? 'playVideo' : 'pauseVideo');
+                }
+            }, [isPlaying, hasLoaded, sendPlayerCommand]);
 
             useEffect(() => {
                 setThumbError(false);
@@ -1993,19 +2019,30 @@
                         )}
 
                         {videoId ? (
-                            isPlaying ? (
+                            hasLoaded ? (
                                 <>
-                                    <button onClick={onStop} className="video-stop-chip" title="Stop preview">
-                                        <StopIcon /> Stop
-                                    </button>
+                                    {isPlaying && (
+                                        <button onClick={onStop} className="video-stop-chip" title="Pause preview">
+                                            <PauseIcon /> Pause
+                                        </button>
+                                    )}
                                     <iframe
+                                        ref={iframeRef}
                                         width="100%"
                                         height="100%"
-                                        src={`https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`}
+                                        src={`https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&enablejsapi=1`}
                                         title={song.title}
                                         frameBorder="0"
                                         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                         allowFullScreen
+                                        onLoad={() => {
+                                            if (!isPlayingRef.current) {
+                                                sendPlayerCommand('pauseVideo');
+                                                setTimeout(() => {
+                                                    if (!isPlayingRef.current) sendPlayerCommand('pauseVideo');
+                                                }, 300);
+                                            }
+                                        }}
                                     />
                                 </>
                             ) : (
