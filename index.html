@@ -4,23 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Song Sorter — Material 3</title>
-    <!-- Google Fonts: Roboto & Plus Jakarta Sans for Material Design 3 typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <!-- React 18 & Babel for in-browser JSX -->
     <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <!-- html2canvas for ranking screenshots -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
     <style>
-        /* =====================================================================
-           MATERIAL DESIGN 3 (MATERIAL YOU) DESIGN TOKENS
-           ===================================================================== */
         :root {
-            /* Light Color Scheme */
             --md-sys-color-primary: #4355b9;
             --md-sys-color-on-primary: #ffffff;
             --md-sys-color-primary-container: #dee0ff;
@@ -55,7 +48,6 @@
             --md-sys-color-inverse-surface: #303036;
             --md-sys-color-inverse-on-surface: #f2eff7;
 
-            /* Rank Tier Accent Colors (Light) */
             --rank-1-bg: #fef08a;
             --rank-1-fg: #713f12;
             --rank-1-border: #eab308;
@@ -72,23 +64,19 @@
             --rank-4-fg: #46464f;
             --rank-4-border: #767680;
 
-            /* Elevation Shadows */
             --md-elevation-1: 0 1px 2px rgba(0, 0, 0, 0.08), 0 1px 3px 1px rgba(0, 0, 0, 0.06);
             --md-elevation-2: 0 1px 2px rgba(0, 0, 0, 0.1), 0 2px 6px 2px rgba(0, 0, 0, 0.08);
             --md-elevation-3: 0 4px 8px 3px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.12);
 
-            /* Shapes */
             --md-shape-small: 8px;
             --md-shape-medium: 16px;
             --md-shape-large: 24px;
             --md-shape-extra-large: 28px;
             --md-shape-full: 9999px;
 
-            /* Typography */
             --md-font-display: 'Plus Jakarta Sans', 'Roboto', sans-serif;
             --md-font-body: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
 
-            /* Motion */
             --md-motion-standard: cubic-bezier(0.2, 0, 0, 1);
         }
 
@@ -127,7 +115,6 @@
             --md-sys-color-inverse-surface: #e4e1e9;
             --md-sys-color-inverse-on-surface: #303036;
 
-            /* Rank Tier Accent Colors (Dark) */
             --rank-1-bg: #713f12;
             --rank-1-fg: #fef08a;
             --rank-1-border: #facc15;
@@ -149,9 +136,6 @@
             --md-elevation-3: 0 4px 12px 3px rgba(0, 0, 0, 0.45), 0 1px 3px rgba(0, 0, 0, 0.5);
         }
 
-        /* =====================================================================
-           BASE & LAYOUT RESET
-           ===================================================================== */
         *, *::before, *::after {
             box-sizing: border-box;
         }
@@ -191,9 +175,6 @@
             cursor: not-allowed;
         }
 
-        /* =====================================================================
-           TOP APP BAR
-           ===================================================================== */
         .md-top-bar {
             position: sticky;
             top: 0;
@@ -248,9 +229,6 @@
             font-weight: 500;
         }
 
-        /* =====================================================================
-           CONTAINERS & CARDS
-           ===================================================================== */
         .app-shell {
             min-height: 100vh;
             display: flex;
@@ -283,9 +261,6 @@
             box-shadow: var(--md-elevation-2);
         }
 
-        /* =====================================================================
-           MATERIAL 3 BUTTONS
-           ===================================================================== */
         .md-btn {
             display: inline-flex;
             align-items: center;
@@ -392,9 +367,6 @@
             color: var(--md-sys-color-on-surface);
         }
 
-        /* =====================================================================
-           MATERIAL 3 TEXT FIELDS
-           ===================================================================== */
         .md-field {
             display: flex;
             flex-direction: column;
@@ -441,9 +413,6 @@
             right: 6px;
         }
 
-        /* =====================================================================
-           MATERIAL 3 SWITCH
-           ===================================================================== */
         .md-switch-label {
             display: inline-flex;
             align-items: center;
@@ -486,9 +455,6 @@
             background-color: var(--md-sys-color-on-primary);
         }
 
-        /* =====================================================================
-           2x2 TIERED SORTING GRID & SONG CARDS
-           ===================================================================== */
         .sort-header {
             text-align: center;
             margin-bottom: 20px;
@@ -720,9 +686,6 @@
         .rank-select-btn.selected-3 { background-color: var(--rank-3-bg); color: var(--rank-3-fg); }
         .rank-select-btn.selected-4 { background-color: var(--rank-4-bg); color: var(--rank-4-fg); }
 
-        /* =====================================================================
-           ACTION BAR & PROGRESS BAR
-           ===================================================================== */
         .sort-controls-card {
             margin-top: 24px;
             display: flex;
@@ -770,9 +733,6 @@
             transition: width 220ms var(--md-motion-standard);
         }
 
-        /* =====================================================================
-           LISTS (SONG LIST & RANKINGS)
-           ===================================================================== */
         .md-list {
             display: flex;
             flex-direction: column;
@@ -825,9 +785,6 @@
             color: var(--md-sys-color-on-surface-variant);
         }
 
-        /* =====================================================================
-           FLOATING ACTION BUTTONS (SCROLL & SCREENSHOT)
-           ===================================================================== */
         .fab-rail {
             position: fixed;
             right: 16px;
@@ -856,9 +813,6 @@
             transform: translateY(-1px);
         }
 
-        /* =====================================================================
-           MATERIAL 3 DIALOGS & SNACKBAR
-           ===================================================================== */
         .md-scrim {
             position: fixed;
             inset: 0;
@@ -929,9 +883,6 @@
             to { transform: translate(-50%, 0); opacity: 1; }
         }
 
-        /* =====================================================================
-           FORM GRID & UTILITIES
-           ===================================================================== */
         .form-stack {
             display: flex;
             flex-direction: column;
@@ -986,9 +937,6 @@
             display: none;
         }
 
-        /* =====================================================================
-           MATERIAL 3 THEME CUSTOMIZER (SEGMENTED BUTTONS & COLOR SWATCHES)
-           ===================================================================== */
         .md-segmented {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1084,11 +1032,8 @@
     <script type="text/babel">
         const { useState, useEffect, useMemo, useRef, useCallback } = React;
 
-        // =====================================================================
-        // CONSTANTS, STORAGE (INDEXEDDB), & THEME ENGINE
-        // =====================================================================
-        const MAX_HISTORY_ENTRIES = 50; // Compact undo history capped at 50 rounds
-        const DEFAULT_MATCH_SIZE = 4;   // 4-song tiered comparison (2x2 grid)
+        const MAX_HISTORY_ENTRIES = 50;
+        const DEFAULT_MATCH_SIZE = 4;
 
         const PRESET_SEED_COLORS = [
             { name: 'Indigo', hex: '#4355b9' },
@@ -1101,7 +1046,6 @@
             { name: 'Ocean', hex: '#0277bd' }
         ];
 
-        // Asynchronous IndexedDB wrapper for large song lists (500+ songs)
         const SessionDB = {
             dbName: 'SongSorterDB',
             storeName: 'sessions',
@@ -1168,7 +1112,6 @@
             }
         };
 
-        // Material 3 Expressive Dynamic Palette Generator from any Hex Seed Color
         const hexToHsl = (hex) => {
             const clean = (hex || '#4355b9').replace('#', '');
             const r = parseInt(clean.substring(0, 2), 16) / 255;
@@ -1237,7 +1180,7 @@
             Object.entries(tokens).forEach(([k, v]) => root.style.setProperty(k, v));
         };
 
-        // Attempts to extract a vibrant accent hue from a YouTube thumbnail; gracefully returns null if CORS blocks canvas read
+        // Extracts a vibrant accent hue from a YouTube thumbnail; returns null if CORS blocks canvas read
         const extractThumbnailAccent = (videoId) => {
             return new Promise((resolve) => {
                 if (!videoId) { resolve(null); return; }
@@ -1302,9 +1245,6 @@
             return copy;
         };
 
-        // =====================================================================
-        // INLINE SVG ICONS (MATERIAL STYLE)
-        // =====================================================================
         const MusicNoteIcon = () => (
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />
@@ -1362,12 +1302,7 @@
             </svg>
         );
 
-        // =====================================================================
-        // GLICKO-2 SIMULTANEOUS MULTI-OPPONENT RATING PERIOD ENGINE
-        // =====================================================================
-        // Unlike sequential 1v1 updates (which depend on order), Glicko-2's
-        // native rating-period batch formula evaluates all pairwise outcomes
-        // in a 4-song match simultaneously against pre-match ratings/RDs.
+        // Glicko-2 simultaneous rating-period batch engine (order-independent across all opponents in a match)
         const Glicko2 = {
             _tau: 0.5,
             _scale: 173.7178,
@@ -1418,7 +1353,7 @@
                 const v = 1 / Math.max(vInv, 1e-9);
                 const delta = v * deltaSum;
 
-                // Step 5: Compute new volatility sigma' via Illinois algorithm
+                // Illinois algorithm for new volatility (sigma')
                 const a = Math.log(sigma * sigma);
                 let A = a;
                 let B;
@@ -1453,7 +1388,6 @@
 
                 const sigmaPrime = Math.exp(A / 2);
 
-                // Step 6 & 7: Update RD and rating
                 const phiStar = Math.sqrt(phi * phi + sigmaPrime * sigmaPrime);
                 const phiPrime = 1 / Math.sqrt(1 / (phiStar * phiStar) + 1 / v);
                 const muPrime = mu + phiPrime * phiPrime * deltaSum;
@@ -1466,9 +1400,7 @@
             }
         };
 
-        // =====================================================================
-        // SMART MATCHMAKING (SWISS-STYLE + HIGH-RD PRIORITY + ANTI-REPEAT)
-        // =====================================================================
+        // Swiss-style matchmaking: prioritizes high-RD songs with close-rated neighbors + 15% random exploration
         const selectMatchGroup = (currentSongs, lastMatchIds = []) => {
             const groupSize = Math.min(DEFAULT_MATCH_SIZE, currentSongs.length);
             if (currentSongs.length <= groupSize) {
@@ -1477,23 +1409,19 @@
 
             const recentSet = new Set(lastMatchIds);
 
-            // 15% Exploration: pick random songs across tiers to connect rating islands
             if (Math.random() < 0.15) {
                 const pool = currentSongs.filter(s => !recentSet.has(s.id));
                 const source = pool.length >= groupSize ? pool : currentSongs;
                 return shuffleArray(source).slice(0, groupSize);
             }
 
-            // 85% Information Gain: pick a high-uncertainty anchor + close-rated neighbors
             const sortedByRating = [...currentSongs].sort((a, b) => b.rating - a.rating);
 
-            // Score candidates for anchor: prefer high RD, fewer comparisons, and not in last round
             let bestAnchorIndex = 0;
             let bestAnchorScore = -Infinity;
 
             sortedByRating.forEach((song, idx) => {
                 const repeatPenalty = recentSet.has(song.id) ? 140 : 0;
-                // Add slight jitter so identical RDs don't always pick index 0
                 const score = song.rd - repeatPenalty + Math.random() * 12;
                 if (score > bestAnchorScore) {
                     bestAnchorScore = score;
@@ -1503,7 +1431,6 @@
 
             const anchor = sortedByRating[bestAnchorIndex];
 
-            // Build a local window of neighbors around the anchor's rating
             const windowRadius = Math.max(4, Math.min(10, Math.floor(currentSongs.length * 0.15)));
             const start = Math.max(0, bestAnchorIndex - windowRadius);
             const end = Math.min(sortedByRating.length - 1, bestAnchorIndex + windowRadius);
@@ -1514,7 +1441,6 @@
                     const candidate = sortedByRating[i];
                     const ratingDiff = Math.abs(candidate.rating - anchor.rating);
                     const repeatPenalty = recentSet.has(candidate.id) ? 200 : 0;
-                    // Prefer close rating + high RD + not recently seen
                     const priority = candidate.rd * 0.8 - ratingDiff * 0.5 - repeatPenalty + Math.random() * 20;
                     neighbors.push({ song: candidate, priority });
                 }
@@ -1523,13 +1449,9 @@
             neighbors.sort((a, b) => b.priority - a.priority);
             const chosen = [anchor, ...neighbors.slice(0, groupSize - 1).map(n => n.song)];
 
-            // Shuffle card positions to prevent top-left positional bias
             return shuffleArray(chosen);
         };
 
-        // =====================================================================
-        // SHARED UI COMPONENTS
-        // =====================================================================
         const ScrollFabs = ({ onScreenshot, showScreenshot }) => {
             const scrollToTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
             const scrollToBottom = () => window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
@@ -1704,8 +1626,6 @@
             reactiveCards, setReactiveCards,
             onClose
         }) => {
-            const isReactiveAllowed = themeMode === 'light' || themeMode === 'dark';
-
             return (
                 <div className="md-scrim" role="dialog" aria-modal="true" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
                     <div className="md-dialog">
@@ -1718,71 +1638,82 @@
                                     { id: 'light', label: 'Light' },
                                     { id: 'dark', label: 'Dark' },
                                     { id: 'system', label: 'Responsive' }
-                                ].map(opt => (
+                                ].map((mode) => (
                                     <button
-                                        key={opt.id}
+                                        key={mode.id}
                                         type="button"
-                                        onClick={() => setThemeMode(opt.id)}
-                                        className={`md-segmented-btn ${themeMode === opt.id ? 'active' : ''}`}
+                                        onClick={() => setThemeMode(mode.id)}
+                                        className={`md-segmented-btn ${themeMode === mode.id ? 'active' : ''}`}
                                     >
-                                        {opt.label}
+                                        {mode.label}
                                     </button>
                                 ))}
                             </div>
                         </div>
 
                         <div className="md-field">
-                            <span className="md-label">Material Expressive Color</span>
+                            <span className="md-label">Accent Seed Color</span>
                             <div className="swatch-grid">
-                                {PRESET_SEED_COLORS.map(preset => (
-                                    <button
-                                        key={preset.hex}
-                                        type="button"
-                                        onClick={() => setSeedColor(preset.hex)}
-                                        className={`color-swatch ${seedColor.toLowerCase() === preset.hex.toLowerCase() ? 'active' : ''}`}
-                                        style={{ backgroundColor: preset.hex }}
-                                        title={preset.name}
-                                        aria-label={preset.name}
-                                    >
-                                        {seedColor.toLowerCase() === preset.hex.toLowerCase() && <CheckIcon />}
-                                    </button>
-                                ))}
+                                {PRESET_SEED_COLORS.map((preset) => {
+                                    const active = seedColor.toLowerCase() === preset.hex.toLowerCase();
+                                    return (
+                                        <button
+                                            key={preset.hex}
+                                            type="button"
+                                            title={preset.name}
+                                            aria-label={preset.name}
+                                            onClick={() => setSeedColor(preset.hex)}
+                                            className={`color-swatch ${active ? 'active' : ''}`}
+                                            style={{ backgroundColor: preset.hex }}
+                                        >
+                                            {active && <CheckIcon />}
+                                        </button>
+                                    );
+                                })}
                             </div>
                         </div>
 
                         <div className="custom-color-row">
                             <input
+                                id="custom-seed-picker"
                                 type="color"
                                 value={seedColor}
                                 onChange={(e) => setSeedColor(e.target.value)}
                                 className="color-picker-input"
-                                aria-label="Custom theme color"
+                                aria-label="Custom seed color"
                             />
                             <div style={{ flex: 1 }}>
-                                <p style={{ fontWeight: 600, fontSize: '0.9rem' }}>Custom Seed Color</p>
-                                <p className="helper-note">Pick any color ({seedColor.toUpperCase()}) to generate a matching Material 3 palette.</p>
+                                <label htmlFor="custom-seed-picker" className="md-label" style={{ display: 'block', cursor: 'pointer' }}>
+                                    Custom Seed Color
+                                </label>
+                                <span className="helper-note">{seedColor.toUpperCase()}</span>
                             </div>
+                            <button
+                                type="button"
+                                onClick={() => setSeedColor('#4355b9')}
+                                className="md-btn md-btn-text"
+                            >
+                                Reset
+                            </button>
                         </div>
 
                         <div className="theme-option-box">
                             <label
                                 className="md-switch-label"
-                                style={{ justifyContent: 'space-between', opacity: isReactiveAllowed ? 1 : 0.55 }}
-                                onClick={() => { if (isReactiveAllowed) setReactiveCards(prev => !prev); }}
+                                style={{ justifyContent: 'space-between' }}
+                                onClick={() => setReactiveCards(prev => !prev)}
                             >
                                 <span>Reactive Card Colors (YouTube Preview)</span>
                                 <span
-                                    className={`md-switch ${isReactiveAllowed && reactiveCards ? 'checked' : ''}`}
+                                    className={`md-switch ${reactiveCards ? 'checked' : ''}`}
                                     role="switch"
-                                    aria-checked={isReactiveAllowed && reactiveCards}
+                                    aria-checked={reactiveCards}
                                 >
                                     <span className="md-switch-thumb" />
                                 </span>
                             </label>
                             <p className="helper-note">
-                                {isReactiveAllowed
-                                    ? 'Tints each sorting card using colors from its YouTube preview thumbnail.'
-                                    : 'Switch to Light or Dark mode to enable reactive YouTube preview card colors.'}
+                                Tints each sorting card using colors from its YouTube preview thumbnail.
                             </p>
                         </div>
 
@@ -1794,9 +1725,6 @@
             );
         };
 
-        // =====================================================================
-        // VIEW 1: ADD / MANAGE SONGS
-        // =====================================================================
         const AddSongsView = ({
             songs,
             newSongUrl, setNewSongUrl,
@@ -1982,9 +1910,6 @@
             );
         };
 
-        // =====================================================================
-        // VIEW 2: 2x2 TIERED SORTING VIEW (LAZY-LOADED PREVIEWS, NO HOTKEYS)
-        // =====================================================================
         const TieredSongCard = ({
             song, assignedRank, nextRank, isPlaying,
             onPlay, onStop, onToggleRank,
@@ -2158,12 +2083,10 @@
             reactiveEnabled,
             isDark
         }) => {
-            // Ordered array of song IDs from 1st to Nth
             const [orderedIds, setOrderedIds] = useState([]);
             const [playingId, setPlayingId] = useState(null);
             const autoSubmitTimerRef = useRef(null);
 
-            // Reset local selection whenever a new match group loads
             useEffect(() => {
                 setOrderedIds([]);
                 setPlayingId(null);
@@ -2175,7 +2098,6 @@
             const nextRank = orderedIds.length + 1;
 
             const submitRankedOrder = useCallback((finalOrderedIds) => {
-                // Convert orderedIds into tiered groups: [[id1], [id2], [id3], [id4]]
                 const tiers = finalOrderedIds.map(id => [id]);
                 setPlayingId(null);
                 handleTieredResult(matchGroup, tiers);
@@ -2185,14 +2107,13 @@
                 clearTimeout(autoSubmitTimerRef.current);
 
                 setOrderedIds(prev => {
-                    // If already ranked, remove it (remaining ranks shift up cleanly)
                     if (prev.includes(songId)) {
                         return prev.filter(id => id !== songId);
                     }
 
                     const updated = [...prev, songId];
 
-                    // Smart Auto-Fill: when only 1 song remains unranked, automatically assign it last place
+                    // Auto-assign last place when only 1 song remains unranked
                     if (updated.length === groupSize - 1) {
                         const lastSong = matchGroup.find(s => !updated.includes(s.id));
                         if (lastSong) {
@@ -2338,9 +2259,6 @@
             );
         };
 
-        // =====================================================================
-        // VIEW 3: RANKINGS VIEW
-        // =====================================================================
         const RankingsView = ({
             rankedSongs,
             setGameState,
@@ -2518,9 +2436,6 @@
             );
         };
 
-        // =====================================================================
-        // MAIN APPLICATION COMPONENT
-        // =====================================================================
         function App() {
             const [songs, setSongs] = useState([]);
             const [newSongUrl, setNewSongUrl] = useState('');
@@ -2528,11 +2443,11 @@
             const [newSongArtist, setNewSongArtist] = useState('');
             const [newSongProducer, setNewSongProducer] = useState('');
 
-            const [gameState, setGameState] = useState('adding'); // 'adding' | 'sorting' | 'rankings'
+            const [gameState, setGameState] = useState('adding');
             const [matchGroup, setMatchGroup] = useState([]);
             const [lastMatchIds, setLastMatchIds] = useState([]);
 
-            // Delta history: each entry stores ONLY the 4 modified songs' pre-match stats (max 50 entries)
+            // Delta history: stores only the 4 songs' pre-match stats per round (capped at 50)
             const [history, setHistory] = useState([]);
             const [round, setRound] = useState(0);
             const [isDirty, setIsDirty] = useState(false);
@@ -2553,7 +2468,6 @@
             const [toastMessage, setToastMessage] = useState(null);
             const toastTimerRef = useRef(null);
 
-            // Theme preferences stored in localStorage for instant paint
             const [themeMode, setThemeMode] = useState(() => {
                 return localStorage.getItem('themeMode') || 'system';
             });
@@ -2568,7 +2482,7 @@
             });
 
             const isDark = themeMode === 'dark' || (themeMode === 'system' && systemDark);
-            const reactiveEnabled = reactiveCards && (themeMode === 'light' || themeMode === 'dark');
+            const reactiveEnabled = reactiveCards;
 
             const showToast = useCallback((msg) => {
                 clearTimeout(toastTimerRef.current);
@@ -2576,7 +2490,6 @@
                 toastTimerRef.current = setTimeout(() => setToastMessage(null), 3200);
             }, []);
 
-            // Listen for OS theme changes when in Responsive (system) mode
             useEffect(() => {
                 const mq = window.matchMedia('(prefers-color-scheme: dark)');
                 const handler = (e) => setSystemDark(e.matches);
@@ -2584,7 +2497,6 @@
                 return () => mq.removeEventListener('change', handler);
             }, []);
 
-            // Apply Material 3 light/dark + custom seed palette
             useEffect(() => {
                 document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
                 applyMaterialSeedTheme(seedColor, isDark);
@@ -2601,7 +2513,6 @@
                 localStorage.setItem('hoverToPlay', String(hoverToPlay));
             }, [hoverToPlay]);
 
-            // Hydrate saved session from IndexedDB on initial load
             useEffect(() => {
                 let mounted = true;
                 SessionDB.load().then((saved) => {
@@ -2623,7 +2534,6 @@
                 return () => { mounted = false; };
             }, [showToast]);
 
-            // Debounced auto-save to IndexedDB whenever session data changes
             useEffect(() => {
                 if (!isHydrated) return;
                 const timer = setTimeout(() => {
@@ -2741,19 +2651,16 @@
              * All pairwise comparisons are evaluated simultaneously via Glicko-2 batch update.
              */
             const handleTieredResult = useCallback((groupSongs, tiers) => {
-                // Save compact delta snapshot (ONLY the songs in this match, capped at 50 rounds)
                 const deltaSnapshot = groupSongs.map(({ id, rating, rd, volatility, comparisons }) => ({
                     id, rating, rd, volatility, comparisons
                 }));
                 setHistory(prev => [...prev, deltaSnapshot].slice(-MAX_HISTORY_ENTRIES));
 
-                // Map each song ID to its tier index (lower index = better rank)
                 const tierById = new Map();
                 tiers.forEach((tierIds, tierIdx) => {
                     tierIds.forEach(id => tierById.set(id, tierIdx));
                 });
 
-                // Compute simultaneous batch Glicko-2 updates for all songs in the match
                 const updatedStatsMap = new Map();
                 for (const song of groupSongs) {
                     const myTier = tierById.get(song.id);
@@ -2791,7 +2698,6 @@
                 const newHistory = [...history];
                 const lastDelta = newHistory.pop();
 
-                // Restore only the songs stored in the delta (also works with legacy full-list snapshots!)
                 const deltaMap = new Map(lastDelta.map(item => [item.id, item]));
                 const restoredSongs = songs.map(song => {
                     const prevStats = deltaMap.get(song.id);
@@ -2803,7 +2709,7 @@
                 setRound(prev => Math.max(0, prev - 1));
                 setIsDirty(true);
 
-                // Re-present the exact match group that was just undone (if it's a 2-4 song delta)
+                // Re-present the exact undone match when restoring a 2-4 song delta
                 if (lastDelta.length >= 2 && lastDelta.length <= DEFAULT_MATCH_SIZE) {
                     const restoredGroup = lastDelta
                         .map(d => restoredSongs.find(s => s.id === d.id))
@@ -2979,7 +2885,6 @@
 
             return (
                 <div className="app-shell">
-                    {/* Material 3 Top App Bar */}
                     <header className="md-top-bar">
                         <div className="md-top-bar-brand">
                             <div className="md-brand-icon">
@@ -2997,15 +2902,14 @@
                             <button
                                 onClick={() => setShowThemeDialog(true)}
                                 className="md-icon-btn"
-                                title="Appearance & Theme"
-                                aria-label="Appearance and Theme"
+                                title="Customize theme & colors"
+                                aria-label="Customize theme & colors"
                             >
                                 <BrushIcon />
                             </button>
                         </div>
                     </header>
 
-                    {/* Dialogs */}
                     {showThemeDialog && (
                         <ThemeDialog
                             themeMode={themeMode}
@@ -3050,7 +2954,6 @@
                         />
                     )}
 
-                    {/* Active View */}
                     {gameState === 'adding' && (
                         <AddSongsView
                             songs={songs}
@@ -3104,14 +3007,12 @@
                         />
                     )}
 
-                    {/* Footer */}
                     <footer className="footer-link">
                         <a href="https://github.com/KiyPhi/Song-Sorter" target="_blank" rel="noopener noreferrer">
                             FAQ and GitHub
                         </a>
                     </footer>
 
-                    {/* Material 3 Snackbar */}
                     {toastMessage && (
                         <div className="md-snackbar" role="status">
                             {toastMessage}
