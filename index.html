@@ -1182,7 +1182,6 @@
             }
         };
 
-        // In-memory + IndexedDB accent cache keyed by YouTube videoId
         const AccentCache = {
             memory: new Map(),
             inFlight: new Map(),
@@ -1293,7 +1292,6 @@
             Object.entries(tokens).forEach(([k, v]) => root.style.setProperty(k, v));
         };
 
-        // Extracts a vibrant accent hue from a YouTube thumbnail; returns null if CORS blocks canvas read
         const extractThumbnailAccent = (videoId) => {
             return new Promise((resolve) => {
                 if (!videoId) { resolve(null); return; }
@@ -1313,7 +1311,6 @@
                             const max = Math.max(r, g, b), min = Math.min(r, g, b);
                             const sat = max === 0 ? 0 : (max - min) / max;
                             const lum = (max + min) / 510;
-                            // Prefer saturated mid-tone pixels over black letterbox bars or pure white
                             const score = sat * (1 - Math.abs(lum - 0.5) * 1.6);
                             if (score > bestScore) {
                                 bestScore = score;
@@ -1416,7 +1413,6 @@
             </svg>
         );
 
-        // Glicko-2 simultaneous rating-period batch engine (order-independent across all opponents in a match)
         const Glicko2 = {
             _tau: 0.5,
             _scale: 173.7178,
@@ -1437,10 +1433,6 @@
                 return term1 - term2;
             },
 
-            /**
-             * Batch-updates a single player against an array of { opponent, score } results.
-             * All opponents are evaluated using their pre-match rating & RD (order-independent).
-             */
             updateBatch(player, matches) {
                 if (!matches || matches.length === 0) {
                     return { rating: player.rating, rd: player.rd, volatility: player.volatility };
@@ -1463,11 +1455,9 @@
                     deltaSum += g_j * (score - E_j);
                 }
 
-                // Safeguard against numerical underflow if E_j is extremely close to 0 or 1
                 const v = 1 / Math.max(vInv, 1e-9);
                 const delta = v * deltaSum;
 
-                // Illinois algorithm for new volatility (sigma')
                 const a = Math.log(sigma * sigma);
                 let A = a;
                 let B;
@@ -1514,7 +1504,6 @@
             }
         };
 
-        // Swiss-style matchmaking: prioritizes high-RD songs with close-rated neighbors + 15% random exploration
         const selectMatchGroup = (currentSongs, lastMatchIds = []) => {
             const groupSize = Math.min(DEFAULT_MATCH_SIZE, currentSongs.length);
             if (currentSongs.length <= groupSize) {
@@ -2079,7 +2068,6 @@
             const handleMouseEnter = () => {
                 if (!hoverToPlay || !videoId || isPlaying) return;
                 clearTimeout(hoverTimerRef.current);
-                // 320ms dwell delay prevents accidental playback while sweeping the mouse across cards
                 hoverTimerRef.current = setTimeout(() => {
                     onPlay();
                 }, 320);
@@ -2264,7 +2252,6 @@
 
                     const updated = [...prev, songId];
 
-                    // Auto-assign last place when only 1 song remains unranked
                     if (updated.length === groupSize - 1) {
                         const lastSong = matchGroup.find(s => !updated.includes(s.id));
                         if (lastSong) {
@@ -2444,7 +2431,6 @@
                 setAccentHsl(cached || null);
             }, [videoId, cacheVersion]);
 
-            // Lazy-load and cache accent colors for rows not yet cached (e.g. imported progress)
             useEffect(() => {
                 if (!reactiveEnabled || !videoId) return;
                 if (AccentCache.getSync(videoId) !== undefined) return;
@@ -2718,7 +2704,6 @@
             const [matchGroup, setMatchGroup] = useState([]);
             const [lastMatchIds, setLastMatchIds] = useState([]);
 
-            // Delta history: stores only the 4 songs' pre-match stats per round (capped at 50)
             const [history, setHistory] = useState([]);
             const [round, setRound] = useState(0);
             const [isDirty, setIsDirty] = useState(false);
@@ -2805,7 +2790,6 @@
                 return () => { mounted = false; };
             }, [showToast]);
 
-            // Remove cached accent colors for any videoId no longer present in the active song list
             useEffect(() => {
                 if (!isHydrated) return;
                 const activeVideoIds = new Set(
@@ -2989,7 +2973,6 @@
                 setRound(prev => Math.max(0, prev - 1));
                 setIsDirty(true);
 
-                // Re-present the exact undone match when restoring a 2-4 song delta
                 if (lastDelta.length >= 2 && lastDelta.length <= DEFAULT_MATCH_SIZE) {
                     const restoredGroup = lastDelta
                         .map(d => restoredSongs.find(s => s.id === d.id))
@@ -3028,9 +3011,6 @@
                 showToast(keepProgress ? 'Song updated (progress kept)' : 'Song updated (rating reset)');
             };
 
-            // =================================================================
-            // IMPORT / EXPORT HANDLERS
-            // =================================================================
             const downloadFile = (content, filename, type) => {
                 const blob = new Blob([content], { type });
                 const url = URL.createObjectURL(blob);
