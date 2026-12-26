@@ -2548,7 +2548,6 @@
                     .trim() || '#ffffff';
 
                 try {
-                    // Pre-populate any uncached accent colors before rendering the screenshot
                     if (reactiveEnabled) {
                         const missingIds = [];
                         const seen = new Set();
@@ -2644,7 +2643,7 @@
                                 Continue Sorting
                             </button>
                             <button onClick={exportProgress} className="md-btn md-btn-primary-tonal md-btn-lg">
-                                Save Progress (.json)
+                                Save Progress
                             </button>
                         </div>
                     </div>
