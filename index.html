@@ -757,6 +757,10 @@
             background-color: var(--md-sys-color-surface-container-high);
         }
 
+        .md-list-item.reactive-row {
+            transition: background 220ms var(--md-motion-standard);
+        }
+
         .rank-num {
             min-width: 42px;
             font-family: var(--md-font-display);
@@ -1049,6 +1053,7 @@
         const SessionDB = {
             dbName: 'SongSorterDB',
             storeName: 'sessions',
+            accentStoreName: 'accentCache',
 
             open() {
                 return new Promise((resolve, reject) => {
@@ -1056,11 +1061,14 @@
                         reject(new Error('IndexedDB unavailable'));
                         return;
                     }
-                    const request = indexedDB.open(this.dbName, 1);
+                    const request = indexedDB.open(this.dbName, 2);
                     request.onupgradeneeded = (e) => {
                         const db = e.target.result;
                         if (!db.objectStoreNames.contains(this.storeName)) {
                             db.createObjectStore(this.storeName);
+                        }
+                        if (!db.objectStoreNames.contains(this.accentStoreName)) {
+                            db.createObjectStore(this.accentStoreName);
                         }
                     };
                     request.onsuccess = () => resolve(request.result);
@@ -1109,6 +1117,111 @@
                 } catch (err) {
                     console.warn('IndexedDB clear skipped:', err);
                 }
+            },
+
+            async loadAllAccents() {
+                try {
+                    const db = await this.open();
+                    return await new Promise((resolve, reject) => {
+                        const map = new Map();
+                        const tx = db.transaction(this.accentStoreName, 'readonly');
+                        const req = tx.objectStore(this.accentStoreName).openCursor();
+                        req.onsuccess = (e) => {
+                            const cursor = e.target.result;
+                            if (cursor) {
+                                map.set(cursor.key, cursor.value);
+                                cursor.continue();
+                            } else {
+                                resolve(map);
+                            }
+                        };
+                        req.onerror = () => reject(req.error);
+                    });
+                } catch (err) {
+                    console.warn('Accent cache load skipped:', err);
+                    return new Map();
+                }
+            },
+
+            async saveAccent(videoId, hsl) {
+                try {
+                    const db = await this.open();
+                    return await new Promise((resolve, reject) => {
+                        const tx = db.transaction(this.accentStoreName, 'readwrite');
+                        tx.objectStore(this.accentStoreName).put(hsl, videoId);
+                        tx.oncomplete = () => resolve();
+                        tx.onerror = () => reject(tx.error);
+                    });
+                } catch (err) {
+                    console.warn('Accent cache save skipped:', err);
+                }
+            },
+
+            async pruneAccents(activeVideoIds) {
+                try {
+                    const db = await this.open();
+                    return await new Promise((resolve, reject) => {
+                        const tx = db.transaction(this.accentStoreName, 'readwrite');
+                        const store = tx.objectStore(this.accentStoreName);
+                        const req = store.openCursor();
+                        req.onsuccess = (e) => {
+                            const cursor = e.target.result;
+                            if (cursor) {
+                                if (!activeVideoIds.has(cursor.key)) {
+                                    cursor.delete();
+                                }
+                                cursor.continue();
+                            }
+                        };
+                        tx.oncomplete = () => resolve();
+                        tx.onerror = () => reject(tx.error);
+                    });
+                } catch (err) {
+                    console.warn('Accent cache prune skipped:', err);
+                }
+            }
+        };
+
+        // In-memory + IndexedDB accent cache keyed by YouTube videoId
+        const AccentCache = {
+            memory: new Map(),
+            inFlight: new Map(),
+
+            async hydrate() {
+                const stored = await SessionDB.loadAllAccents();
+                stored.forEach((hsl, id) => this.memory.set(id, hsl));
+            },
+
+            getSync(videoId) {
+                if (!videoId || !this.memory.has(videoId)) return undefined;
+                return this.memory.get(videoId);
+            },
+
+            async getOrFetch(videoId) {
+                if (!videoId) return null;
+                if (this.memory.has(videoId)) return this.memory.get(videoId);
+                if (this.inFlight.has(videoId)) return this.inFlight.get(videoId);
+
+                const promise = extractThumbnailAccent(videoId).then((hsl) => {
+                    this.inFlight.delete(videoId);
+                    this.memory.set(videoId, hsl || null);
+                    if (hsl) {
+                        SessionDB.saveAccent(videoId, hsl);
+                    }
+                    return hsl || null;
+                });
+
+                this.inFlight.set(videoId, promise);
+                return promise;
+            },
+
+            async prune(activeVideoIds) {
+                for (const key of Array.from(this.memory.keys())) {
+                    if (!activeVideoIds.has(key)) {
+                        this.memory.delete(key);
+                    }
+                }
+                await SessionDB.pruneAccents(activeVideoIds);
             }
         };
 
@@ -1714,7 +1827,7 @@
                                 </span>
                             </label>
                             <p className="helper-note">
-                                Tints each sorting card using colors from its YouTube preview thumbnail.
+                                Tints sorting cards and ranking rows using colors cached from each YouTube preview thumbnail.
                             </p>
                         </div>
 
@@ -1918,7 +2031,7 @@
         }) => {
             const videoId = getYouTubeId(song.youtubeUrl);
             const [thumbError, setThumbError] = useState(false);
-            const [accentHsl, setAccentHsl] = useState(null);
+            const [accentHsl, setAccentHsl] = useState(() => AccentCache.getSync(videoId) || null);
             const [hasLoaded, setHasLoaded] = useState(false);
             const hoverTimerRef = useRef(null);
             const iframeRef = useRef(null);
@@ -1948,10 +2061,11 @@
 
             useEffect(() => {
                 setThumbError(false);
-                setAccentHsl(null);
+                const cached = AccentCache.getSync(videoId);
+                setAccentHsl(cached || null);
                 let active = true;
-                if (reactiveEnabled && videoId) {
-                    extractThumbnailAccent(videoId).then(hsl => {
+                if (reactiveEnabled && videoId && cached === undefined) {
+                    AccentCache.getOrFetch(videoId).then(hsl => {
                         if (active && hsl) setAccentHsl(hsl);
                     });
                 }
@@ -2222,40 +2336,56 @@
                         <div className="sort-primary-actions">
                             <div className="btn-group">
                                 <button
+                                    type="button"
                                     onClick={() => submitRankedOrder(orderedIds)}
                                     disabled={!isComplete}
                                     className="md-btn md-btn-filled md-btn-lg"
                                 >
-                                    <CheckIcon /> Submit Ranking
+                                    Submit Ranking
                                 </button>
                                 <button
-                                    onClick={() => setOrderedIds([])}
-                                    disabled={orderedIds.length === 0}
-                                    className="md-btn md-btn-outlined"
-                                >
-                                    Clear Picks
-                                </button>
-                                <button
+                                    type="button"
                                     onClick={handleTieRemaining}
-                                    disabled={isComplete}
                                     className="md-btn md-btn-tonal"
                                 >
                                     {orderedIds.length === 0 ? 'All Tie' : 'Tie Remaining'}
                                 </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setOrderedIds([])}
+                                    disabled={orderedIds.length === 0}
+                                    className="md-btn md-btn-text"
+                                >
+                                    Clear Picks
+                                </button>
                             </div>
 
-                            <div className="btn-group" style={{ gap: '18px' }}>
-                                <label className="md-switch-label" onClick={() => setHoverToPlay(prev => !prev)}>
-                                    <span className={`md-switch ${hoverToPlay ? 'checked' : ''}`} role="switch" aria-checked={hoverToPlay}>
+                            <div className="btn-group">
+                                <label
+                                    className="md-switch-label"
+                                    onClick={() => setHoverToPlay(prev => !prev)}
+                                >
+                                    <span>Hover to play</span>
+                                    <span
+                                        className={`md-switch ${hoverToPlay ? 'checked' : ''}`}
+                                        role="switch"
+                                        aria-checked={hoverToPlay}
+                                    >
                                         <span className="md-switch-thumb" />
                                     </span>
-                                    Hover to play
                                 </label>
-                                <label className="md-switch-label" onClick={() => setAutoSubmit(prev => !prev)}>
-                                    <span className={`md-switch ${autoSubmit ? 'checked' : ''}`} role="switch" aria-checked={autoSubmit}>
+                                <label
+                                    className="md-switch-label"
+                                    onClick={() => setAutoSubmit(prev => !prev)}
+                                >
+                                    <span>Auto-submit</span>
+                                    <span
+                                        className={`md-switch ${autoSubmit ? 'checked' : ''}`}
+                                        role="switch"
+                                        aria-checked={autoSubmit}
+                                    >
                                         <span className="md-switch-thumb" />
                                     </span>
-                                    Auto-submit on final pick
                                 </label>
                             </div>
                         </div>
@@ -2273,26 +2403,107 @@
                         </div>
 
                         <div className="btn-group" style={{ justifyContent: 'space-between' }}>
+                            <button
+                                type="button"
+                                onClick={handleUndo}
+                                disabled={history.length === 0}
+                                className="md-btn md-btn-danger-tonal"
+                            >
+                                <UndoIcon />
+                                <span>Undo ({history.length})</span>
+                            </button>
                             <div className="btn-group">
                                 <button
-                                    onClick={handleUndo}
-                                    disabled={history.length === 0}
-                                    className="md-btn md-btn-danger-tonal"
+                                    type="button"
+                                    onClick={exportProgress}
+                                    className="md-btn md-btn-outlined"
                                 >
-                                    <UndoIcon /> Undo ({history.length}/{MAX_HISTORY_ENTRIES})
-                                </button>
-                            </div>
-                            <div className="btn-group">
-                                <button onClick={exportProgress} className="md-btn md-btn-tonal">
                                     Export Progress
                                 </button>
-                                <button onClick={() => setGameState('rankings')} className="md-btn md-btn-primary-tonal">
+                                <button
+                                    type="button"
+                                    onClick={() => setGameState('rankings')}
+                                    className="md-btn md-btn-primary-tonal"
+                                >
                                     View Rankings
                                 </button>
                             </div>
                         </div>
                     </div>
                 </div>
+            );
+        };
+
+        const RankingRow = ({ song, rank, isTopRanked, reactiveEnabled, isDark, cacheVersion }) => {
+            const videoId = getYouTubeId(song.youtubeUrl);
+            const rowRef = useRef(null);
+            const [accentHsl, setAccentHsl] = useState(() => AccentCache.getSync(videoId) || null);
+
+            useEffect(() => {
+                const cached = AccentCache.getSync(videoId);
+                setAccentHsl(cached || null);
+            }, [videoId, cacheVersion]);
+
+            // Lazy-load and cache accent colors for rows not yet cached (e.g. imported progress)
+            useEffect(() => {
+                if (!reactiveEnabled || !videoId) return;
+                if (AccentCache.getSync(videoId) !== undefined) return;
+                const el = rowRef.current;
+                if (!el) return;
+
+                let active = true;
+                const observer = new IntersectionObserver(
+                    (entries) => {
+                        if (entries[0]?.isIntersecting) {
+                            observer.disconnect();
+                            AccentCache.getOrFetch(videoId).then((hsl) => {
+                                if (active && hsl) setAccentHsl(hsl);
+                            });
+                        }
+                    },
+                    { rootMargin: '240px 0px' }
+                );
+                observer.observe(el);
+                return () => {
+                    active = false;
+                    observer.disconnect();
+                };
+            }, [videoId, reactiveEnabled, cacheVersion]);
+
+            const rowStyle = (reactiveEnabled && accentHsl) ? {
+                background: isDark
+                    ? `linear-gradient(90deg, hsl(${accentHsl.h}, ${Math.min(44, accentHsl.s)}%, 20%) 0%, hsl(${accentHsl.h}, ${Math.min(28, accentHsl.s)}%, 14%) 100%)`
+                    : `linear-gradient(90deg, hsl(${accentHsl.h}, ${Math.min(55, accentHsl.s)}%, 90%) 0%, hsl(${accentHsl.h}, ${Math.min(35, accentHsl.s)}%, 96%) 100%)`
+            } : undefined;
+
+            const rankStyle = (reactiveEnabled && accentHsl) ? {
+                color: isDark
+                    ? `hsl(${accentHsl.h}, ${Math.min(82, accentHsl.s + 15)}%, 78%)`
+                    : `hsl(${accentHsl.h}, ${Math.min(72, accentHsl.s + 10)}%, 35%)`
+            } : undefined;
+
+            return (
+                <li
+                    ref={rowRef}
+                    className={`md-list-item ${reactiveEnabled && accentHsl ? 'reactive-row' : ''}`}
+                    style={rowStyle}
+                >
+                    <span className={`rank-num ${isTopRanked ? 'top-tier' : ''}`} style={rankStyle}>#{rank}</span>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                        <p style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {song.title}
+                        </p>
+                        {(song.artist || song.producer) && (
+                            <p className="song-sub">
+                                {song.artist}{song.artist && song.producer ? ' • ' : ''}{song.producer ? `Prod. ${song.producer}` : ''}
+                            </p>
+                        )}
+                    </div>
+                    <div className="rating-pill">
+                        <p className="rating-value">{Math.round(song.rating)}</p>
+                        <p className="rating-rd">±{Math.round(song.rd * 2)}</p>
+                    </div>
+                </li>
             );
         };
 
@@ -2303,11 +2514,15 @@
             exportNumberedList,
             handleReset,
             exportShareableList,
-            exportProgress
+            exportProgress,
+            reactiveEnabled,
+            isDark
         }) => {
             const rankingsContainerRef = useRef(null);
             const [showScreenshotModal, setShowScreenshotModal] = useState(false);
             const [isCapturing, setIsCapturing] = useState(false);
+            const [captureStatus, setCaptureStatus] = useState('');
+            const [cacheVersion, setCacheVersion] = useState(0);
             const [searchQuery, setSearchQuery] = useState('');
 
             const displayedSongs = useMemo(() => {
@@ -2333,6 +2548,33 @@
                     .trim() || '#ffffff';
 
                 try {
+                    // Pre-populate any uncached accent colors before rendering the screenshot
+                    if (reactiveEnabled) {
+                        const missingIds = [];
+                        const seen = new Set();
+                        for (const { song } of displayedSongs) {
+                            const vid = getYouTubeId(song.youtubeUrl);
+                            if (vid && !seen.has(vid) && AccentCache.getSync(vid) === undefined) {
+                                seen.add(vid);
+                                missingIds.push(vid);
+                            }
+                        }
+
+                        if (missingIds.length > 0) {
+                            const batchSize = 8;
+                            for (let i = 0; i < missingIds.length; i += batchSize) {
+                                setCaptureStatus(`Loading reactive colors (${Math.min(i + batchSize, missingIds.length)}/${missingIds.length})...`);
+                                await Promise.all(
+                                    missingIds.slice(i, i + batchSize).map(id => AccentCache.getOrFetch(id))
+                                );
+                            }
+                            setCacheVersion(v => v + 1);
+                            await new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve, 80)));
+                        }
+                    }
+
+                    setCaptureStatus('Generating high-resolution ranking images...');
+
                     if (chunkSize === 'all') {
                         const canvas = await html2canvas(element, { scale: 1.5, backgroundColor: bgColor });
                         const link = document.createElement('a');
@@ -2362,6 +2604,7 @@
                     console.error('Screenshot capture failed:', err);
                 } finally {
                     setIsCapturing(false);
+                    setCaptureStatus('');
                 }
             };
 
@@ -2371,7 +2614,7 @@
                         <div className="md-scrim">
                             <div className="md-dialog" style={{ maxWidth: '360px', textAlign: 'center' }}>
                                 <h2 className="md-dialog-title">Capturing...</h2>
-                                <p className="md-dialog-text">Generating high-resolution ranking images.</p>
+                                <p className="md-dialog-text">{captureStatus || 'Generating high-resolution ranking images.'}</p>
                             </div>
                         </div>
                     )}
@@ -2429,23 +2672,15 @@
                                     index < 3;
 
                                 return (
-                                    <li key={song.id} className="md-list-item">
-                                        <span className={`rank-num ${isTopRanked ? 'top-tier' : ''}`}>#{rank}</span>
-                                        <div style={{ minWidth: 0, flex: 1 }}>
-                                            <p style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                                {song.title}
-                                            </p>
-                                            {(song.artist || song.producer) && (
-                                                <p className="song-sub">
-                                                    {song.artist}{song.artist && song.producer ? ' • ' : ''}{song.producer ? `Prod. ${song.producer}` : ''}
-                                                </p>
-                                            )}
-                                        </div>
-                                        <div className="rating-pill">
-                                            <p className="rating-value">{Math.round(song.rating)}</p>
-                                            <p className="rating-rd">±{Math.round(song.rd * 2)}</p>
-                                        </div>
-                                    </li>
+                                    <RankingRow
+                                        key={song.id}
+                                        song={song}
+                                        rank={rank}
+                                        isTopRanked={isTopRanked}
+                                        reactiveEnabled={reactiveEnabled}
+                                        isDark={isDark}
+                                        cacheVersion={cacheVersion}
+                                    />
                                 );
                             })}
                         </ol>
@@ -2552,7 +2787,7 @@
 
             useEffect(() => {
                 let mounted = true;
-                SessionDB.load().then((saved) => {
+                Promise.all([SessionDB.load(), AccentCache.hydrate()]).then(([saved]) => {
                     if (!mounted) return;
                     if (saved && Array.isArray(saved.songs) && saved.songs.length > 0) {
                         setSongs(saved.songs);
@@ -2570,6 +2805,15 @@
                 });
                 return () => { mounted = false; };
             }, [showToast]);
+
+            // Remove cached accent colors for any videoId no longer present in the active song list
+            useEffect(() => {
+                if (!isHydrated) return;
+                const activeVideoIds = new Set(
+                    songs.map(s => getYouTubeId(s.youtubeUrl)).filter(Boolean)
+                );
+                AccentCache.prune(activeVideoIds);
+            }, [songs, isHydrated]);
 
             useEffect(() => {
                 if (!isHydrated) return;
@@ -3041,6 +3285,8 @@
                             handleReset={() => setShowResetConfirm(true)}
                             exportShareableList={exportShareableList}
                             exportProgress={exportProgress}
+                            reactiveEnabled={reactiveEnabled}
+                            isDark={isDark}
                         />
                     )}
 
