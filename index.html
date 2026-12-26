@@ -1962,13 +1962,13 @@
                                 <input type="file" ref={listFileInputRef} onChange={importList} accept=".txt" className="hidden-input" />
                                 <input type="file" ref={progressFileInputRef} onChange={importProgress} accept=".json" className="hidden-input" />
                                 <button onClick={() => listFileInputRef.current.click()} className="md-btn md-btn-tonal">
-                                    Import List (.txt)
+                                    Import List
                                 </button>
                                 <button onClick={() => progressFileInputRef.current.click()} className="md-btn md-btn-tonal">
-                                    Import Progress (.json)
+                                    Import Progress
                                 </button>
                                 <button onClick={exportShareableList} disabled={songs.length === 0} className="md-btn md-btn-outlined">
-                                    Export List (.txt)
+                                    Export List
                                 </button>
                             </div>
                         </div>
@@ -2678,10 +2678,10 @@
                                     Add / Edit Songs
                                 </button>
                                 <button onClick={exportShareableList} className="md-btn md-btn-outlined">
-                                    Export Song List (.txt)
+                                    Export Song List
                                 </button>
                                 <button onClick={exportNumberedList} className="md-btn md-btn-outlined">
-                                    Export Ranked List (.txt)
+                                    Export Ranked List
                                 </button>
                             </div>
                             <button onClick={handleReset} className="md-btn md-btn-danger-tonal">
@@ -2909,11 +2909,6 @@
                 queueNextMatch(normalized, []);
             };
 
-            /**
-             * Processes a tiered match result (e.g. tiers = [[id1], [id2], [id3], [id4]]
-             * or with ties like [[id1], [id2, id3, id4]]).
-             * All pairwise comparisons are evaluated simultaneously via Glicko-2 batch update.
-             */
             const handleTieredResult = useCallback((groupSongs, tiers) => {
                 const deltaSnapshot = groupSongs.map(({ id, rating, rd, volatility, comparisons }) => ({
                     id, rating, rd, volatility, comparisons
@@ -3032,7 +3027,7 @@
                 };
                 downloadFile(JSON.stringify(payload, null, 2), 'song-sorter-progress.json', 'application/json');
                 setIsDirty(false);
-                showToast('Progress exported (.json)');
+                showToast('Progress exported');
             };
 
             const importProgress = (event) => {
@@ -3115,7 +3110,7 @@
             const exportShareableList = () => {
                 const list = songs.map(s => `${s.title}|${s.artist || ''}|${s.producer || ''}|${s.youtubeUrl}`).join('\n');
                 downloadFile(list, 'song-list.txt', 'text/plain;charset=utf-8');
-                showToast('Song list exported (.txt)');
+                showToast('Song list exported');
             };
 
             const exportNumberedList = () => {
@@ -3127,7 +3122,7 @@
                     return text;
                 }).join('\n');
                 downloadFile(list, 'ranked-song-list.txt', 'text/plain;charset=utf-8');
-                showToast('Ranked list exported (.txt)');
+                showToast('Ranked list exported');
             };
 
             const confirmReset = () => {
